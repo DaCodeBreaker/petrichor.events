@@ -16,8 +16,6 @@ const skip_event = ["CF11", "CP14", "TP08"]
 // NOTE: chnage it every year to fetch events of that year
 const YEAR = "2026"
 
-const CDN_URL = "https://cdn.jsdelivr.net/npm";
-
 const components_map = new Map()
 
 const raw_backend_url =
@@ -334,14 +332,6 @@ async function compileasync(markdown) {
             name: 'esbuild-plugin',
             setup(build) {
                 build.onResolve({ filter: /.*/ }, (args) => {
-                    // console.log("J", args)
-                    if (args.path === 'svelte') {
-                        return { path: `${CDN_URL}/svelte/internal/index.mjs`, namespace: 'cdn' };
-                    }
-                    if (args.path.startsWith('svelte/')) {
-                        return { path: `${CDN_URL}/svelte/${args.path.slice(7)}/index.mjs`, namespace: 'cdn' };
-                    }
-                    // console.log("bye")
                     if (components_map.has(args.path)) {
                         return { path: args.path, namespace: 'components' };
                     }
@@ -355,29 +345,33 @@ async function compileasync(markdown) {
                         // console.log("ll", args)
                         const source = components_map.get(args.path)?.source || '';
                         const mkCompiled = await mdcompile(source, {});
-                        // console.log("Here------")
                         const compiled = compile(mkCompiled.code, { generate: 'dom' });
                         const finalCode = compiled.js.code.replace('import "svelte/internal/disclose-version";', '');
-                        return { contents: finalCode, loader: 'js' };
+                        return { contents: finalCode, loader: 'js', resolveDir: process.cwd() };
                     } else {
                         const source = components_map.get(args.path)?.source || '';
                         const compiled = compile(source, { generate: 'dom' });
                         const finalCode = compiled.js.code.replace('import "svelte/internal/disclose-version";', '');
-                        return { contents: finalCode, loader: 'js' };
+                        return { contents: finalCode, loader: 'js', resolveDir: process.cwd() };
                     }
                     // return { contents: component?.source, namespace: component?.type };
-                });
-
-                build.onLoad({ filter: /.*/, namespace: 'cdn' }, async (args) => {
-                    const response = await fetch(args.path);
-                    return { contents: await response.text() };
                 });
             },
         },
     ];
     let isError = false;
     const result = await build({
-        entryPoints: ['./markdown.mdx'],
+        stdin: {
+            contents: `
+                import Component from './markdown.mdx';
+                import { mount, unmount } from 'svelte';
+                export { mount, unmount };
+                export default Component;
+            `,
+            resolveDir: process.cwd(),
+            sourcefile: 'event-entry.js',
+            loader: 'js',
+        },
         bundle: true,
         format: 'esm',
         plugins,
@@ -472,10 +466,9 @@ if (process.env.get_images == "True") {
 console.log("Got all images")
 }
 
-console.log(process.env.get_events)
 if (process.env.get_events == "True") {
 
-    let events_data = await fetch(`${backend_url}internal/events/all/`, {
+    const events_response = await fetch(`${backend_url}internal/events/all/`, {
         method: 'POST',
         headers: {
             'Content-type': 'application/json',
@@ -486,18 +479,18 @@ if (process.env.get_events == "True") {
             // "password": process.env.pass
             "password": process.env.pass
         })
-    }).then(res => res.json())
-    .then(async res => {
-        console.log("Got all events")
-        if (res.status == 200) {
-            return res.data
-        } else {
-            console.log(res)
-            return []
-        }
-    }).catch(err => {
-        console.log(err.toString())
-    })
+    });
+
+    if (!events_response.ok) {
+        const response_body = await events_response.text();
+        throw new Error(`Events request failed (${events_response.status}): ${response_body.slice(0, 500)}`);
+    }
+
+    const events_payload = await events_response.json();
+    const events_data = events_payload?.data;
+    if (!Array.isArray(events_data)) {
+        throw new Error('Events response did not contain a data array. Check the backend URL and credentials.');
+    }
 
     const events_compiledmap = {}
     const events = {
@@ -509,7 +502,17 @@ if (process.env.get_events == "True") {
     }
     
     let event_ids = [];
-    console.log("RAW EVENTS:", events_data);
+
+    // The API sometimes returns tags with line breaks or whitespace, for example
+    // ["offline\\n"] or ["offline\\nrobotics"]. Normalize both forms before
+    // comparing tags so valid events are not silently dropped.
+    function normalizeTags(tags) {
+        const values = Array.isArray(tags) ? tags : (tags ? [tags] : []);
+        return values
+            .flatMap(tag => String(tag).split(/\r?\n/))
+            .map(tag => tag.trim().toLowerCase())
+            .filter(Boolean);
+    }
     
     function addEvent(event) {
         event_ids.push(event.eventId)
@@ -528,7 +531,7 @@ if (process.env.get_events == "True") {
             if (skip_event.includes(event.eventId)) {
                 continue
             }
-            if (event.tags[0] == tag || event.tags[1] == tag) {
+            if (normalizeTags(event.tags).includes(tag)) {
                 tagged_events.push(event)
             }
         }
@@ -536,41 +539,43 @@ if (process.env.get_events == "True") {
     }
     
     function mergeEvents(tagged_events) {
-        let tags = new Set();
-        let noTagEvents = [];
-        let closedTagEvents = [];
-        let mergedEvents = [];
+        const tags = new Set();
+        const noTagEvents = [];
+        const closedTagEvents = [];
+        const mergedEvents = [];
         for (const event of tagged_events) {
-            if (event.tags[1].trim() == "closed"){
+            const eventTags = normalizeTags(event.tags);
+            const secondaryTags = eventTags.filter(tag => tag !== "online" && tag !== "offline");
+            if (secondaryTags.includes("closed")){
                 closedTagEvents.push(event)
-            } else if (event.tags[1].length != 0) {
-                tags.add(event.tags[1])
+            } else if (secondaryTags.length) {
+                secondaryTags.forEach(tag => tags.add(tag))
             } else {
                 noTagEvents.push(event);
             }
         }
+        const mergedIds = new Set();
         for (const tag of tags) {
             for (const event of getTaggedEvents(tag)) {
-                mergedEvents.push(event)
+                if (!mergedIds.has(event.eventId)) {
+                    mergedIds.add(event.eventId);
+                    mergedEvents.push(event)
+                }
             }
         }
         for (const event of noTagEvents) {
-            mergedEvents.push(event)
+            if (!mergedIds.has(event.eventId)) {
+                mergedIds.add(event.eventId);
+                mergedEvents.push(event)
+            }
         }
         return [mergedEvents, closedTagEvents];
     }
     let [online_events, closed_online_events ] = mergeEvents(getTaggedEvents("online"));
 
     let [ offline_events, closed_offline_events ] = mergeEvents(getTaggedEvents("offline"));
-    console.log("ONLINE:", online_events);
-    console.log("OFFLINE:", offline_events);
-    console.log("CLOSED ONLINE:", closed_online_events);
-    console.log("CLOSED OFFLINE:", closed_offline_events);
     async function fetchEvents(events_data) {
-        console.log("ENTERED fetchEvents:", events_data);
         for (const event of events_data) {
-            
-            console.log("FETCHING INDIVIDUAL:", event.eventId);
             if (event.name.toLowerCase().startsWith("tutorial") || event.name.toLowerCase().startsWith("test")) {
                 continue
             }
@@ -580,10 +585,6 @@ if (process.env.get_events == "True") {
                 console.log(`Skipping event that does not end with ${YEAR}: ${event.eventId} ${event.name}`);
                 continue;
             }
-            console.log("Fetching event: " + event.eventId + " " + event.name)
-            console.log("Backend URL:", backend_url);
-            console.log("Password loaded:", Boolean(process.env.pass));
-            console.log("Password length:", process.env.pass?.length);
             await fetch(`${backend_url}internal/event/`, {
                 method: 'POST',
                 headers: {
@@ -600,20 +601,20 @@ if (process.env.get_events == "True") {
         .then(async res => {
             if (res.status == 200) {
                 addEvent(res)
-                if (res.name.startsWith("Digital Painting")) {
-                    console.log(res)
-                }
                 // let markdown = res.markdown.replaceAll("\"./", "\"$lib/mdsvex/")
                 const result = await compileasync(res.markdown)
+                if (result.isError) {
+                    throw new Error('Markdown compilation failed; this event was not added to the generated markdown map.');
+                }
                 console.log(event.eventId)
                 // events_compiledmap.set(event.eventId, result)
                 events_compiledmap[event.eventId] = result
             } else {
-                console.log(res)
+                console.error(`Could not load event ${event.eventId}: ${res.message || res.error || 'backend returned an unsuccessful status'}`);
             }
         })
         .catch(err => {
-            console.log(err.toString())
+            console.error(`Could not load event ${event.eventId}: ${err.message}`)
         })
     }
 }
@@ -622,6 +623,8 @@ if (process.env.get_events == "True") {
     await fetchEvents(offline_events);
     await fetchEvents(closed_online_events);
     await fetchEvents(closed_offline_events);
+
+    console.log(`Fetched event data: ${event_ids.length} events`);
 
 // fetchEvents(events_data);
 

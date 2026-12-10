@@ -5,10 +5,11 @@
 	import { PopUp } from '$lib/PopUp';
 	import { onMount, setContext } from 'svelte';
 	import Background from '$lib/components/Background.svelte';
+	import CursorTrail from '$lib/components/CursorTrail.svelte';
 	import { page } from '$app/stores';
 	import { POST, API, defaultUser } from '$lib/index.js';
 	import { access_token, invalidate, loggedIn, user } from '$lib/stores.js';
-	import { beforeNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
 
 	import { Header, Footer, BtpBtn } from '$lib/components/ui';
 	// Dummy data in this helper file
@@ -20,9 +21,15 @@
 	export let data;
 	let windowX: number;
 	let loading = false;
+	let routeLoading = false;
+	let routeStartedAt = 0;
+	let routeLoadingTimer: ReturnType<typeof setTimeout>;
 	let PopUpObj = new PopUp('', '', false, null);
 
 	beforeNavigate(async () => {
+		routeStartedAt = performance.now();
+		routeLoading = true;
+		clearTimeout(routeLoadingTimer);
 		let access_token = $access_token;
 		if (access_token == null || access_token == "") {
 			access_token = data.access_token
@@ -35,6 +42,12 @@
 		if (($invalidate || !$loggedIn) && (access_token != null && access_token != "")) {
 			await whoami(access_token ?? 'a');
 		}
+	});
+	afterNavigate(() => {
+		const minimumDisplayMs = 500;
+		const remaining = Math.max(0, minimumDisplayMs - (performance.now() - routeStartedAt));
+		clearTimeout(routeLoadingTimer);
+		routeLoadingTimer = setTimeout(() => (routeLoading = false), remaining);
 	});
 
 	async function getData() {
@@ -128,7 +141,7 @@
 			});
 	}
 
-	const title: string = 'Petrichor 25';
+	const title: string = 'Petrichor';
 
 	let winsize = 3000;
 	onMount(async () => {
@@ -205,7 +218,7 @@
 	}
 </script>
 
-<Loading spinning={loading} />
+<Loading spinning={loading || routeLoading} />
 
 {#if PopUpObj.isOn}
 	<PopUpBox bind:PopUpObj />
@@ -216,6 +229,7 @@
 	{/if}
 
 <Background {path} />
+<CursorTrail />
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 {#key data.url}

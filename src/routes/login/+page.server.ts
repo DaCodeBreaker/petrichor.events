@@ -1,4 +1,5 @@
 import { API, POST } from "$lib";
+import { dev } from "$app/environment";
 import type { PageServerLoad } from "./$types";
 import {  fail, type Actions } from "@sveltejs/kit";
 
@@ -39,7 +40,7 @@ export const actions = {
                     const currTime = new Date();
                     currTime.setSeconds(currTime.getSeconds() + MAX_AGE)
                     cookies.set("session_id",res.token,{
-                        secure:true,
+                        secure: !dev,
                         // httpOnly:true,
                         maxAge: MAX_AGE,
                         expires:currTime,

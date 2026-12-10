@@ -1,0 +1,61 @@
+================================================================================
+PETRICHOR MAIN FRONTEND (petrichor.events) — CHANGELOG
+================================================================================
+Repository: Petrichor-events/petrichor.events
+Date: 2026-12-08
+
+--------------------------------------------------------------------------------
+CHANGE 1
+--------------------------------------------------------------------------------
+- Repository: Petrichor-events/petrichor.events
+- File path: src/lib/index.ts
+- Original problem: `backend_url` was hardcoded to `'http://127.0.0.1:8001/'`
+  (uncommitted local dev edit), requiring manual source code edits to switch
+  between local development and production deployment.
+- Why it was critical: Deploying with `http://127.0.0.1:8001/` breaks all
+  production login, registration, profile, CA, and payment flows; conversely,
+  hardcoding production URL breaks local backend testing.
+- Exact modification: Replaced hardcoded `backend_url` with environment-driven
+  resolution: `import.meta.env.VITE_backend` (or `process.env.VITE_backend`),
+  falling back automatically to `'http://127.0.0.1:8001/'` when `import.meta.env.DEV`
+  is true and `'https://petrichor-backend.vercel.app/'` in production builds,
+  normalized to end with `/`.
+- Why the change was necessary: Enables zero-code-edit switching via `VITE_backend`
+  or dev/prod build mode.
+- API contract / authentication implications: None; all `API.*` URLs remain identical.
+- Tests performed & actual result: `npx vite build` -> Passed (built in ~4s).
+
+--------------------------------------------------------------------------------
+CHANGE 2
+--------------------------------------------------------------------------------
+- Repository: Petrichor-events/petrichor.events
+- File path: download.js
+- Original problem: `backend_url` was hardcoded to `'https://petrichor-backend.vercel.app/'`,
+  and lines 477/577 constructed `${backend_url}/internal/...` producing double
+  slashes (`//internal/...`).
+- Why it was critical: Prevented `download.js` from targeting a local backend
+  via env var and caused double-slash URLs.
+- Exact modification: Read `process.env.VITE_backend` (falling back to
+  `'http://127.0.0.1:8001/'` if `process.env.DEBUG === 'True'`, else
+  `'https://petrichor-backend.vercel.app/'`), normalized with trailing `/`, and
+  removed the extra `/` in `${backend_url}internal/events/all/` and
+  `${backend_url}internal/event/`.
+- Why the change was necessary: Allows prebuild/predev script to follow env vars.
+- API contract / authentication implications: None.
+- Tests performed & actual result: Verified syntax and URL construction.
+
+--------------------------------------------------------------------------------
+CHANGE 3
+--------------------------------------------------------------------------------
+- Repository: Petrichor-events/petrichor.events
+- File path: src/routes/login/+page.server.ts
+- Original problem: `cookies.set("session_id", ..., { secure: true, ... })`
+  hardcoded `secure: true` even during local HTTP development.
+- Why it was critical: Browsers on plain HTTP (e.g. `http://127.0.0.1:5173`)
+  reject `Secure` cookies, breaking local login persistence.
+- Exact modification: Imported `dev` from `$app/environment` and set `secure: !dev`.
+- Why the change was necessary: Preserves `secure: true` in production while
+  allowing local HTTP dev login without manual edits.
+- API contract / authentication implications: Cookie security attributes
+  remain `secure: true` in all production builds (`dev === false`).
+- Tests performed & actual result: `npx vite build` -> Passed.

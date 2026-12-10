@@ -73,8 +73,14 @@ export const footerLinks: Array<Link> = [
 
 export const headerLinks: Array<HeaderLink> = [
     {
+        url: '/home/#hero',
+        linkText: 'Home',
+        childLinks: [],
+        show: false
+    },
+    {
         url: '/home/#about',
-        linkText: 'About Us',
+        linkText: 'About',
         childLinks: []
         ,
         show: false
@@ -116,7 +122,7 @@ export const headerLinks: Array<HeaderLink> = [
     },
     {
         url: '/team',
-        linkText: 'Our Team',
+        linkText: 'Team',
         childLinks: []
         ,
         show: false
@@ -130,7 +136,7 @@ export const headerLinks: Array<HeaderLink> = [
     },
     {
         url: '/contactUs',
-        linkText: 'Contact Us',
+        linkText: 'Contact',
         childLinks: [],
         show: false
     }

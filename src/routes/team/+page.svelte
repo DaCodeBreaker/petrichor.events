@@ -6,7 +6,7 @@
 
 <div class="maincontent">
     <TeamSection />
-    <Footer title = 'Petrichor 26' links={footerLinks}/>
+    <Footer title = 'Petrichor' links={footerLinks}/>
 </div>
 
 <style>

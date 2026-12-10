@@ -1,6 +1,8 @@
 
 import type { Schedule } from '$lib/types';
 
+// Edit the day, category, and event text here. Event cards are sorted by their
+// start time and placed by the schedule view, so no layout coordinates are needed.
 export const schedule: { [key: string]: Schedule } = {
     '17th January 2026': {
         Cultural: [

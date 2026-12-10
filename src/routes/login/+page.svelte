@@ -98,6 +98,7 @@
 			}
 		};
 	};
+	$: verificationStatus = $page.url.searchParams.get('verification');
 </script>
 
 
@@ -105,6 +106,27 @@
   <div class="container">
     <div class="login">
       <h1>Log in to your account!</h1>
+	  {#if verificationStatus === 'success'}
+		<p class="success-message">
+			Your email has been verified successfully! You can now log in.
+		</p>
+		{:else if verificationStatus === 'invalid'}
+		<p class="error-message">
+			The verification link is invalid. Please check the link and try again.
+		</p>
+		{:else if verificationStatus === 'expired'}
+		<p class="error-message">
+			Your verification link has expired. Please request a new one.
+		</p>
+		{:else if verificationStatus === 'missing'}
+		<p class="error-message">
+			No account was found for this verification link. Please register again.
+		</p>
+		{:else if verificationStatus === 'error'}
+		<p class="error-message">
+			Something went wrong while verifying your account. Please contact the team.
+		</p>
+		{/if}
       <form method="POST" action="?/login" use:enhance={loginResult}>
 
 		<label class="label" for="email"><p>Email</p>
@@ -359,5 +381,17 @@
 	
 	.signup-link:hover {
 	  text-decoration: underline;
+	}
+
+	.success-message {
+	color: #16a34a;
+	text-align: center;
+	margin: 1rem 0;
+	}
+
+	.error-message {
+	color: #dc2626;
+	text-align: center;
+	margin: 1rem 0;
 	}
 </style>	

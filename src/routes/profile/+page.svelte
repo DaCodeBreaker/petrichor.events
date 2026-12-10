@@ -26,8 +26,26 @@
 	setProfileData();
 
 	const getData: Function = getContext('getData');
-	// const whoami:Function = getContext('whoami')
+	const whoami: Function = getContext('whoami');
 	let pageWidth = 1000;
+	let refreshTimer: ReturnType<typeof setInterval>;
+	let refreshingProfile = false;
+
+	async function refreshProfile() {
+		const token = $access_token ?? data.accessToken;
+		if (!token || !$loggedIn || document.visibilityState !== 'visible' || refreshingProfile) return;
+
+		refreshingProfile = true;
+		try {
+			await whoami(token);
+			user_data = $user.user_data;
+			user_events = $user.user_events;
+			setProfileData();
+		} finally {
+			refreshingProfile = false;
+		}
+	}
+
 	onMount(async () => {
 		// console.log($loggedIn)
 		loading(true)
@@ -41,7 +59,11 @@
 		window.onresize = () => {
 			pageWidth = window.innerWidth;
 		};
-		access_token.set(data.accessToken);
+		if (data.accessToken) access_token.set(data.accessToken);
+		await refreshProfile();
+		refreshTimer = setInterval(() => {
+			void refreshProfile();
+		}, 15000);
 		// console.log($loggedIn + "i" + $invalidate)
 		loading(false)
 		if (!$loggedIn) {
@@ -49,6 +71,7 @@
 		} else if ($invalidate) {
 			location.reload(); // this will call before navigation which will in turn call whoami
 		} // no need to store data in session storage here, whoami is handling it
+		return () => clearInterval(refreshTimer);
 	});
 
 	function setProfileData() {

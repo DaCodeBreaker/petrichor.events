@@ -40,29 +40,29 @@
     
     .strip {
 		display: flex;
-		flex: 2;
 		align-items: center;
 		overflow-x: hidden;
-		width: 100vw;
-		max-height: 35px;
-        margin-bottom: 5vh;
-		margin: 2rem 0;
-		border-top: 2px solid white;
-		border-bottom: 2px solid white;
-		padding-top: 12px;
-		padding-bottom: 12px;
-		opacity: 60%;
+		width: 100%;
+		margin: 1rem 0 0;
+		border-top: 1px solid rgba(89, 204, 239, 0.22);
+		border-bottom: 1px solid rgba(89, 204, 239, 0.22);
+		padding: 11px 0;
+		background: rgba(3, 15, 25, 0.58);
+		color: #779baa;
+		font: 0.62rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+		letter-spacing: 0.18em;
 	}
 	.strip1 {
 		display: flex;
 		justify-content: center;
-		min-width: max(20%, 150px);
+		min-width: max(20%, 170px);
 
 		/* Apply animation to this element */
 		-moz-animation: example1 5s linear infinite;
 		-webkit-animation: example1 5s linear infinite;
 		animation: example1 5s linear infinite;
 	}
+	@media (prefers-reduced-motion: reduce) { .strip1 { animation: none; } }
 
 	.banner {
 		display: inline-block;

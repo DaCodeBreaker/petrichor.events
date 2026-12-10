@@ -89,7 +89,6 @@
 						<p class="panel-index">03 // CAMPUS NODE</p>
 						<h2>CAMPUS LOCATION</h2>
 						<p>IIT Palakkad</p>
-						<a href="https://maps.google.com/?q=IIT+Palakkad" target="_blank" rel="noreferrer" class="text-link">VIEW ON MAP <span aria-hidden="true">↗</span></a>
 					</div>
 					<div class="coordinate-card" aria-label="IIT Palakkad coordinates, 10.824 degrees north, 76.643 degrees east">
 						<svg class="map-routes" viewBox="0 0 240 130" preserveAspectRatio="none" aria-hidden="true">
@@ -99,9 +98,6 @@
 						</svg>
 						<span class="map-label">IIT PALAKKAD CAMPUS</span><span class="map-node"></span><span class="coordinates">10.824° N<br />76.643° E</span>
 					</div>
-					<nav class="social-links campus-social-links" aria-label="Petrichor social channels">
-						{#each socialChannels as link}<a href={link.url} target="_blank" rel="noreferrer">{link.linkText}<span aria-hidden="true">↗</span></a>{/each}
-					</nav>
 				</section>
 			</aside>
 		</div>
@@ -146,8 +142,7 @@
 	.text-link { display:inline-flex; align-items:center; gap:.4rem; margin-top:.5rem; color:var(--cyan); font-size:.58rem; font-weight:700; text-decoration:none; }.text-link:hover { color:#effcff; }
 	.social-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.22rem .75rem; margin:.35rem 0 0; }
 	.social-links a { display:flex; align-items:center; justify-content:space-between; gap:.4rem; padding:.24rem 0; border-bottom:1px solid rgba(107,171,192,.22); color:#d9edf2; font-size:.62rem; text-decoration:none; }.social-links a span { color:var(--cyan); }.social-links a:hover { color:var(--cyan); }
-	.campus-social-links { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:.2rem .7rem; margin:.2rem 0 0; }.campus-social-links a { justify-content:flex-start; gap:.25rem; padding:0; border:0; font-size:.5rem; }
-	.location-panel { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; }.location-copy { min-width:0; flex:1 1 190px; }.location-copy h2 { white-space:nowrap; }.location-copy>p:not(.panel-index) { margin:.28rem 0 0; color:#d2e5eb; font: .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
+	.location-panel { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; }.location-copy { min-width:0; flex:1 1 190px; align-self:flex-start; text-align:left; }.location-copy h2 { white-space:nowrap; }.location-copy>p:not(.panel-index) { margin:.28rem 0 0; color:#d2e5eb; font: .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; }
 	.coordinate-card { position:relative; display:flex; min-width:135px; height:82px; flex:0 1 180px; flex-direction:column; justify-content:space-between; padding:.38rem; overflow:hidden; border:1px solid rgba(85,179,204,.48); background-color:rgba(10,33,44,.82); background-image:repeating-linear-gradient(0deg,transparent 0 20px,rgba(82,184,208,.11) 21px 22px),repeating-linear-gradient(90deg,transparent 0 26px,rgba(82,184,208,.11) 27px 28px); }
 	.map-routes { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:rgba(105,197,220,.31); stroke-width:1.1; }.map-routes circle { stroke:rgba(97,225,246,.42); stroke-dasharray:2 3; }.map-routes .main-route { stroke:rgba(93,222,246,.62); stroke-width:2; }
 	.map-label,.coordinates { z-index:1; width:max-content; max-width:100%; padding:.2rem .27rem; background:rgba(6,23,33,.88); color:#9edce8; font: .44rem ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.035em; }.coordinates { align-self:flex-end; text-align:right; }

@@ -1,0 +1,111 @@
+================================================================================
+PETRICHOR MAIN FRONTEND (petrichor.events) — ENVIRONMENT SETUP & AUDIT
+================================================================================
+Repository: Petrichor-events/petrichor.events
+Env File Location (Local): petrichor.events/.env
+Template File: petrichor.events/.env.example
+Note: Never commit .env to git.
+
+--------------------------------------------------------------------------------
+1. ENVIRONMENT VARIABLES USED BY petrichor.events
+--------------------------------------------------------------------------------
+
+1) pass
+   - Scope: SERVER-ONLY / BUILD-TIME ONLY (NEVER expose to browser)
+   - Required: YES (required for /payment/register page load and download.js)
+   - Default: None
+   - Consumed by:
+     * src/routes/payment/register/+page.server.ts (line 12):
+       Sends `"password": process.env.pass` to `POST /internal/event/`.
+     * download.js (lines 407, 435, 486, 587):
+       Sends `"password": process.env.pass` to `/internal/images/info/`,
+       `/internal/image/`, `/internal/events/all/`, `/internal/event/` when
+       `get_images=True` or `get_events=True`.
+   - Backend relationship: MUST EXACTLY MATCH `PASSWORD` in petrichor.backend.
+   - Impact if missing: Visiting `/payment/register?id=...` fails to load event
+     details and redirects to `/home`. Running `download.js` with `get_images=True`
+     or `get_events=True` fails with password missing/incorrect.
+
+2) coupons
+   - Scope: SERVER-ONLY (used only inside SvelteKit server action)
+   - Required: Optional (required if coupon verification button is used)
+   - Default: None (undefined)
+   - Format: Comma-separated codes with NO spaces (e.g., `CODE01,CODE02`).
+     Note: `src/lib/components/PaymentForm.svelte` sets `maxlength="6"` on the
+     coupon input, so codes entered via UI cannot exceed 6 characters.
+   - Consumed by:
+     * src/routes/payment/register/+page.server.ts (line 163):
+       `const coupons = process.env.coupons?.split(',');`
+   - Backend relationship: MUST EXACTLY MATCH `COUPON_CODES` in petrichor.backend.
+   - Impact if mismatched: If present in frontend `coupons` but absent in backend
+     `COUPON_CODES`, frontend shows 10% discount and "Verified" while backend
+     rejects registration with `Invalid coupon code`. If present in backend but
+     absent in frontend, frontend Verify button rejects it.
+
+3) get_images
+   - Scope: BUILD-TIME ONLY (Node predev/prebuild script `download.js`)
+   - Required: Optional
+   - Default: None (falsy -> skips image download)
+   - Expected value: `"True"` to fetch organizer images into `static/uploads/`,
+     anything else (or unset / `"False"`) to skip.
+   - Consumed by: download.js (line 396)
+   - Warning: `npm run dev` and `npm run build` automatically invoke `predev` /
+     `prebuild` -> `node download.js` (per package.json). Leave `get_images=False`
+     or unset unless you intentionally want to overwrite `static/uploads/` from
+     the backend.
+
+4) get_events
+   - Scope: BUILD-TIME ONLY (Node predev/prebuild script `download.js`)
+   - Required: Optional
+   - Default: None (falsy -> skips event fetch/compile)
+   - Expected value: `"True"` to fetch & compile events from backend into
+     `src/lib/markdown.js` and `src/lib/new_data.js`, anything else to skip.
+   - Consumed by: download.js (line 475)
+   - Warning: `download.js` currently hardcodes `backend_url = 'https://petrichor-backend.vercel.app/'`
+     and `YEAR = "2026"`. Also line 477/577 use `${backend_url}/internal/...`
+     which produces a double slash if `backend_url` ends with `/`.
+
+--------------------------------------------------------------------------------
+2. HARDCODED VALUES & CONSISTENCY CHECKS
+--------------------------------------------------------------------------------
+- Backend URL in `src/lib/index.ts` (line 10):
+  Currently has uncommitted local-dev change:
+    `const backend_url = 'http://127.0.0.1:8001/'`
+  (Previously `'https://petrichor-backend.vercel.app/'`; `VITE_backend` is
+  commented out on lines 15-18).
+  CRITICAL DEPLOYMENT NOTE: Do NOT deploy `petrichor.events` to production with
+  `http://127.0.0.1:8001/` in `src/lib/index.ts`!
+- Backend URL in `download.js`:
+  Hardcoded to `'https://petrichor-backend.vercel.app/'` (line 25) and
+  `'https://petri-back.vercel.app/internal/image/'` (line 118, inside compiled
+  Person component for finance preview origin).
+- Event Year:
+  `download.js` line 17 hardcodes `const YEAR = "2026"` (matches backend `YEAR`
+  default `"2026"`).
+  `src/routes/register/+page.server.ts` line 13 computes school graduation year
+  as `2025 + (12 - Number(gradyear))`.
+- Auth Cookie (`session_id`):
+  Set in `src/routes/login/+page.server.ts` with `MAX_AGE = 30 * 24 * 3600`,
+  `secure: true`, `httpOnly` commented out. Note that `http://127.0.0.1` or
+  plain HTTP non-localhost testing may reject `secure: true` cookies depending on
+  browser; `http://localhost:5173` works in Chromium/Firefox.
+
+--------------------------------------------------------------------------------
+3. RELATED FINANCE REPOSITORY ENV VARS (READ-ONLY REFERENCE)
+--------------------------------------------------------------------------------
+For completeness, `finance.petrichor` (out of scope for edits) uses:
+- `pass`: Admin route slug password (`/sheets/[slug]`, `/users/[slug]`, `/events/[slug]`)
+- `backend_pass`: Must match backend `PASSWORD` (and main frontend `pass`)
+- `YEAR`: Defaults to `"2026"`, must match backend `YEAR`
+
+--------------------------------------------------------------------------------
+4. VERIFICATION WITHOUT PRINTING SECRETS
+--------------------------------------------------------------------------------
+Run from petrichor.events/:
+  node -e "
+  require('dotenv').config();
+  for (const k of ['pass', 'coupons', 'get_images', 'get_events']) {
+    const v = process.env[k];
+    console.log(k + ': ' + (v ? 'SET (len=' + v.length + ')' : 'MISSING/EMPTY'));
+  }
+  "

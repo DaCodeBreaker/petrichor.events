@@ -20,9 +20,10 @@ const CDN_URL = "https://cdn.jsdelivr.net/npm";
 
 const components_map = new Map()
 
-// const backend_url = 'http://127.0.0.1:8000/'
-// const backend_url = 'https://petri-back.vercel.app/'
-const backend_url = 'https://petrichor-backend.vercel.app/'
+const raw_backend_url =
+    process.env.VITE_backend ||
+    (process.env.DEBUG === 'True' ? 'http://127.0.0.1:8001/' : 'https://petrichor-backend.vercel.app/');
+const backend_url = raw_backend_url.endsWith('/') ? raw_backend_url : `${raw_backend_url}/`;
 
 
 function generate_lookup(components) {
@@ -474,7 +475,7 @@ console.log("Got all images")
 console.log(process.env.get_events)
 if (process.env.get_events == "True") {
 
-    let events_data = await fetch(`${backend_url}/internal/events/all/`, {
+    let events_data = await fetch(`${backend_url}internal/events/all/`, {
         method: 'POST',
         headers: {
             'Content-type': 'application/json',
@@ -497,6 +498,7 @@ if (process.env.get_events == "True") {
     }).catch(err => {
         console.log(err.toString())
     })
+
     const events_compiledmap = {}
     const events = {
         'C': { "events": {} },
@@ -507,6 +509,7 @@ if (process.env.get_events == "True") {
     }
     
     let event_ids = [];
+    console.log("RAW EVENTS:", events_data);
     
     function addEvent(event) {
         event_ids.push(event.eventId)
@@ -559,10 +562,15 @@ if (process.env.get_events == "True") {
     let [online_events, closed_online_events ] = mergeEvents(getTaggedEvents("online"));
 
     let [ offline_events, closed_offline_events ] = mergeEvents(getTaggedEvents("offline"));
-
+    console.log("ONLINE:", online_events);
+    console.log("OFFLINE:", offline_events);
+    console.log("CLOSED ONLINE:", closed_online_events);
+    console.log("CLOSED OFFLINE:", closed_offline_events);
     async function fetchEvents(events_data) {
+        console.log("ENTERED fetchEvents:", events_data);
         for (const event of events_data) {
             
+            console.log("FETCHING INDIVIDUAL:", event.eventId);
             if (event.name.toLowerCase().startsWith("tutorial") || event.name.toLowerCase().startsWith("test")) {
                 continue
             }
@@ -573,8 +581,10 @@ if (process.env.get_events == "True") {
                 continue;
             }
             console.log("Fetching event: " + event.eventId + " " + event.name)
-            
-            await fetch(`${backend_url}/internal/event/`, {
+            console.log("Backend URL:", backend_url);
+            console.log("Password loaded:", Boolean(process.env.pass));
+            console.log("Password length:", process.env.pass?.length);
+            await fetch(`${backend_url}internal/event/`, {
                 method: 'POST',
                 headers: {
                     'Content-type': 'application/json',

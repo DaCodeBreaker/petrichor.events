@@ -19,7 +19,7 @@
 	export let participants: any;
 	export let goBack: Function;
 
-	let transactionID: string;
+	let transactionID = '';
 	let CAcode: string = '';
 	let coupon_code: string = '';
 	let verified: boolean;
@@ -75,6 +75,12 @@
 			return;
 		}
 		return true;
+	}
+
+	function normalizeTransactionID(event: FocusEvent) {
+		const input = event.currentTarget as HTMLInputElement;
+		input.value = input.value.replace(/\s/g, '');
+		transactionID = input.value;
 	}
 
 	async function fetchData() {
@@ -142,7 +148,20 @@
 	}
 
 	function submit(onsubmit: { [x: string]: any; cancel: () => void }) {
+		const transactionInput = document.getElementById('transId') as HTMLInputElement | null;
+		const normalizedTransactionID = (transactionInput?.value ?? transactionID).replace(/\s/g, '');
+		if (transactionInput) transactionInput.value = normalizedTransactionID;
+		transactionID = normalizedTransactionID;
+
+		if (!/^\d{12}$/.test(normalizedTransactionID)) {
+			loading(false);
+			displayPopUp('Invalid Transaction ID', 'Enter exactly 12 digits.', 4000, () => {});
+			onsubmit.cancel();
+			return;
+		}
+
 		loading(true);
+		onsubmit.formData.set('transactionID', normalizedTransactionID);
 		onsubmit.formData.set('CACode', CAcode);
 		onsubmit.formData.set('coupon_code', coupon_code);
 		onsubmit.formData.set('eventId', id);
@@ -284,7 +303,9 @@
 		<input
 			id="transId"
 			type="text"
+			inputmode="numeric"
 			maxlength="50"
+			on:blur={normalizeTransactionID}
 			name="transactionID"
 			placeholder="Your Transaction Id"
 			style="display:block;"

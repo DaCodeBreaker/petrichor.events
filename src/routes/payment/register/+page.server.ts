@@ -37,7 +37,16 @@ export const actions = {
         if (coupon_code == ""){
             coupon_code = "null"
         }
-        const transactionID = data.get("transactionID")
+        const rawTransactionID = data.get("transactionID")
+        const transactionID = typeof rawTransactionID === "string"
+            ? rawTransactionID.replace(/\s/g, "")
+            : rawTransactionID
+        if (typeof transactionID !== "string" || !/^\d{12}$/.test(transactionID)) {
+            return fail(400, {
+                success: false,
+                err: "Transaction ID must contain exactly 12 digits."
+            })
+        }
         const participants:string[] = JSON.parse(data.get('participants')) // since only 1 member registers at a time
         const eventId = data.get("eventId")
         const accessToken = cookies.get('session_id') ?? "a"

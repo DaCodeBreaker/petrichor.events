@@ -4,6 +4,7 @@
 	import PopUpBox from '$lib/components/PopUpBox.svelte';
 	import { PopUp } from '$lib/PopUp';
 	import { onMount, setContext } from 'svelte';
+	import { get } from 'svelte/store';
 	import Background from '$lib/components/Background.svelte';
 	import CursorTrail from '$lib/components/CursorTrail.svelte';
 	import { page } from '$app/stores';
@@ -30,17 +31,17 @@
 		routeStartedAt = performance.now();
 		routeLoading = true;
 		clearTimeout(routeLoadingTimer);
-		let access_token = $access_token;
-		if (access_token == null || access_token == "") {
-			access_token = data.access_token
+		let token = get(access_token);
+		if (token == null || token == "") {
+			token = data.access_token
 		}
-		if (access_token == null || !$loggedIn) {
+		if (token == null || !get(loggedIn)) {
 			invalidate.set(true);
 			sessionStorage.setItem('loggedIn', 'false');
 			sessionStorage.setItem('user', JSON.stringify(defaultUser));
 		}
-		if (($invalidate || !$loggedIn) && (access_token != null && access_token != "")) {
-			await whoami(access_token ?? 'a');
+		if ((get(invalidate) || !get(loggedIn)) && (token != null && token != "")) {
+			await whoami(token ?? 'a');
 		}
 	});
 	afterNavigate(() => {
@@ -60,12 +61,12 @@
 			access_token_saved = data.access_token
 		}
 		access_token.set(access_token_saved);
-		if (($invalidate || !$loggedIn) && (access_token_saved != null && access_token_saved != "")) {
+		if ((get(invalidate) || !get(loggedIn)) && (access_token_saved != null && access_token_saved != "")) {
 			console.log("Drop")
 			await whoami(access_token_saved);	
 		}
 		if (session_data == JSON.stringify(defaultUser) || session_data == '{}') {
-			if ($access_token == null || $access_token == undefined || !$loggedIn) {
+			if (get(access_token) == null || get(access_token) == undefined || !get(loggedIn)) {
 				// user have not logged In no need for refreshing the data through whoami
 
 				loggedIn.set(false);
@@ -121,7 +122,7 @@
 					};
 					user.set(user_content);
 					// console.log($user)
-					sessionStorage.setItem('user', JSON.stringify($user));
+					sessionStorage.setItem('user', JSON.stringify(get(user)));
 					sessionStorage.setItem('loggedIn', 'true');
 					sessionStorage.setItem('access', accessToken);
 					return true;

@@ -53,7 +53,7 @@
 	$: currentEvent = eventList[activeIndex] ?? null;
 	$: orbitStyles = eventList.map((_, index) => cardStyle(index, carouselProgress));
 	$: sliderValue = activeIndex;
-	$: selectedMarkdown = currentEvent ? (events_compiledmap as Record<string, { data: string }>)[currentEvent.id]?.data : undefined;
+	$: selectedMarkdown = currentEvent ? markdownFor(currentEvent) : undefined;
 	$: isRegistered = Boolean(currentEvent && $user.user_events?.some((event) => event.id === currentEvent?.id));
 	$: isClosed = Boolean(currentEvent && Array.isArray(currentEvent.tags) && currentEvent.tags.includes('closed'));
 	$: registrationDisabled = data.categoryKey === 'I';
@@ -94,11 +94,14 @@
 			window.addEventListener('message', async (event) => {
 				const url = URL.createObjectURL(new Blob([event.data], { type: 'text/javascript' }));
 				try {
-					const { default: App } = await import(url);
-					if (component) component.$destroy();
+					const { default: App, mount, unmount } = await import(url);
+					if (component) unmount(component);
 					target.innerHTML = '';
-					component = new App({ target });
+					component = mount(App, { target });
 					requestAnimationFrame(reportSize);
+				} catch (error) {
+					target.textContent = 'Event details could not be displayed.';
+					console.error('Unable to render event markdown:', error);
 				} finally { URL.revokeObjectURL(url); }
 			});
 		<\/script>
@@ -118,9 +121,14 @@
 	`;
 
 	function renderMarkdown() {
-		const compiled = currentEvent ? (events_compiledmap as Record<string, { data: string }>)[currentEvent.id]?.data : undefined;
+		const compiled = currentEvent ? markdownFor(currentEvent) : undefined;
 		if (!compiled || !iframe?.contentWindow) return;
 		iframe.contentWindow.postMessage(compiled, '*');
+	}
+
+	function markdownFor(event: CategoryEvent) {
+		const entry = (events_compiledmap as Record<string, { data: string; isError?: boolean }>)[event.id];
+		return entry && !entry.isError ? entry.data : undefined;
 	}
 
 	function onMarkdownHeight(event: MessageEvent) {

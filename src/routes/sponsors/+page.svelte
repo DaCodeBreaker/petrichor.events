@@ -1,122 +1,96 @@
 <script lang="ts">
-	import GAIL from "$lib/assets/Sponsors/GAIL.jpg";
-	import Dyson from "$lib/assets/Sponsors/Dyson_logo.png";
-	import Jockey from "$lib/assets/Sponsors/Jockey-Logo.png";
-	import KCOverseas from "$lib/assets/Sponsors/KCOverseas.jpg";
-	import Techin from "$lib/assets/Sponsors/Techin.jpg";
-	import TIME from "$lib/assets/Sponsors/TIME.png";
-	import INGLO from "$lib/assets/Sponsors/INGO.jpg";
-	import ME from "$lib/assets/Sponsors/ME.png";
-	import SBI from "$lib/assets/Sponsors/SBI.jpeg";
-	import Frame from "$lib/assets/Sponsors/Frame.jpg";
-	import Neurobots from "$lib/assets/Sponsors/Neurobots.jpeg";
-	import IITiansNetwork from "$lib/assets/Sponsors/IITiansNetwork.png"
-	import Feelfirst from "$lib/assets/Sponsors/feelfirst.png"
-	import RoyalEnfield from "$lib/assets/Sponsors/RoyalEnfield.jpeg"
-	import MYOP from "$lib/assets/Sponsors/MYOP.jpeg"
-	import Dreamotel from "$lib/assets/Sponsors/Dreamotel.jpeg"
-	import DKMS from "$lib/assets/Sponsors/DKMS.jpeg"
+	import Neurobots from '$lib/assets/Sponsors/Neurobots.jpeg';
+	import IITiansNetwork from '$lib/assets/Sponsors/IITiansNetwork.png';
+	import Feelfirst from '$lib/assets/Sponsors/feelfirst.png';
+	import RoyalEnfield from '$lib/assets/Sponsors/RoyalEnfield.jpeg';
+	import MYOP from '$lib/assets/Sponsors/MYOP.jpeg';
+	import Dreamotel from '$lib/assets/Sponsors/Dreamotel.jpeg';
+	import DKMS from '$lib/assets/Sponsors/DKMS.jpeg';
+	import canopyArtwork from '$lib/assets/HomePage/nature-canopy.png';
 
-import Sponsor from './Sponsor.svelte';
+	// The seven active partners and their labels are the current published sponsor list.
+	const featuredSponsor = {
+		name: 'Neurobots',
+		title: 'Knowledge & Title Sponsor',
+		image: Neurobots
+	};
+
+	const partners = [
+		{ name: 'IITians Network', title: 'Community Partner', image: IITiansNetwork },
+		{ name: 'FeelFirst Publishing', title: 'Silver Sponsor', image: Feelfirst },
+		{ name: '', title: 'Gift Partner', image: MYOP },
+		{ name: '', title: 'Food Partner', image: Dreamotel },
+		{ name: '', title: 'Social Initiative Partner', image: DKMS },
+		{ name: '', title: 'Automobile Partner', image: RoyalEnfield }
+	];
 </script>
 
-<h1 id="heading1">
-	<span class="atmos" style="color:blueviolet">PETRICHOR'26</span><br> IS SPONSORED BY
-</h1>
+<main class="sponsors-page">
+	<div class="page-grid" aria-hidden="true"></div>
+	<img class="canopy-ornament" src={canopyArtwork} alt="" aria-hidden="true" />
+	<div class="page-cross cross-left" aria-hidden="true">+</div>
+	<div class="page-cross cross-right" aria-hidden="true">+</div>
 
-<div class="main">
-	<!-- <Sponsor name="GAIL" img={GAIL} title="Co-Title Sponsor" /> -->
-	<Sponsor name="Neurobots" img={Neurobots} title="Knowledge & Title Sponsor"/>
-	<Sponsor name="IITians Network" img={IITiansNetwork} title="Community Partner"/>
-	<Sponsor name="FeelFirst Publishing" img={Feelfirst} title="Silver Sponsor"/>
-	<Sponsor name="" img={MYOP} title="Gift Partner"/>
-	<Sponsor name="" img={Dreamotel} title="Food Partner"/>
-	<Sponsor name="" img={DKMS} title="Social Initiative Partner"/>
-	<Sponsor name="" img={RoyalEnfield} title="Automobile Partner"/>
+	<div class="sponsors-shell">
+		<header class="page-intro">
+			<p class="eyebrow">[ 06 // ALLIED SIGNAL // NETWORK PARTNERS ]</p>
+			<h1>OUR SPONSORS <span>&amp; PARTNERS</span></h1>
+			<p class="subtitle">REBUILDING THE FUTURE <i>•</i> COLLABORATING ACROSS THE REWILDED FRONTIER</p>
+		</header>
 
-</div>
+		<section class="featured-panel" aria-label={`${featuredSponsor.name}, ${featuredSponsor.title}`}>
+			<div class="featured-tag">{featuredSponsor.title.toUpperCase()}</div>
+			<div class="featured-logo"><img src={featuredSponsor.image} alt={featuredSponsor.name} /></div>
+			<div class="featured-copy"><h2>{featuredSponsor.name}</h2><p>KNOWLEDGE &amp; TITLE SPONSOR</p></div>
+			<span class="corner corner-top" aria-hidden="true"></span><span class="corner corner-bottom" aria-hidden="true"></span>
+		</section>
 
-<!-- <div id="all">
-	<Sponsor name="State Bank of India" img={SBI} title="Associate Sponsor" />
-	<Sponsor name="KC Overseas" img={KCOverseas} title="Academic Partner" />
-	<Sponsor name="TIME" img={TIME} title="Academic Partner" />
-	<Sponsor name="TechIn" img={Techin} title="Hackathon Partner" />
-	<Sponsor name="Dyson" img={Dyson} title="Sponsor" />
-	<Sponsor name="Jockey" img={Jockey} title="Sponsor" />
-	<Sponsor name="INGLU" img={INGLO} title="Event Curation Partner" />
-	<Sponsor name="My Equation" img={ME} title="Event Partner" />
-	<Sponsor name="Himalayan Yeti" img={Frame} title="Grooming Partner" />
-</div> -->
+		<section class="partner-grid" aria-label="Petrichor sponsors and partners">
+			{#each partners as partner, index}
+				<article class="partner-card" class:partner-featured={index < 3}>
+					<span class="partner-tag">{partner.title.toUpperCase()}</span>
+					<div class="partner-logo"><img src={partner.image} alt={partner.name || `${partner.title} logo`} loading="lazy" /></div>
+					{#if partner.name}<h2>{partner.name}</h2>{/if}
+					<span class="partner-index">PARTNER // {String(index + 2).padStart(2, '0')}</span>
+				</article>
+			{/each}
+		</section>
 
+		<div class="partner-actions">
+			<a class="primary-action" href="/contactUs#contact">PARTNER WITH US <span aria-hidden="true">→</span></a>
+		</div>
+	</div>
 
-<!-- 
-<h2 id="heading2" class="atmos" style="color:rgb(216, 191, 238)">In Partnership with</h2>
-
-<div id="all1">
-	<Sponsor name="Caazkaro" img={Cazzkaro} title="Merch Partner" />
-	<Sponsor name="Make Your Own Perfume" img={Gift} title="Gift Partner" />
-</div> -->
-<div style="height: 5rem;" />
+	<footer class="page-baseline"><span></span> PETRICHOR '26 <b>//</b> IIT PALAKKAD <b>//</b> REWILDED NETWORK <b>//</b> PARTNERSHIP SIGNAL: ACTIVE</footer>
+</main>
 
 <style>
-	.main {
-		width: 100%;
-		display: flex;
-		justify-content: center;
-		gap: 10em;
-		margin-bottom: 8em;
-	}
-	* {
-		box-sizing: border-box;
-		margin: 0.2rem 0rem;
-	}
-	#all{
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10rem;
-		align-items: center;
-		align-items: center;
-		justify-content: center;
-		grid-template-columns: auto auto auto;
-	}
-	/* #all1 {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10rem;
-		align-items: center;
-		align-items: center;
-		justify-content: center;
-		grid-template-columns: auto auto;
-	} */
-
-	#heading1 {
-		margin-top: 8rem;
-		margin-bottom: 4rem;
-		text-align: center;
-	}
-	/* #heading2 {
-		margin: 4rem;
-		text-align: center;
-	} */
-	/* Mobile Version */
-	@media screen and (max-width: 960px) and (min-width: 600px) {
-		#all,
-		.main {
-			display: grid;
-			grid-template-columns: auto auto;
-		}
-		/* #all1 {
-			grid-template-columns: auto auto;
-		} */
-	}
-	@media screen and (max-width: 600px) {
-		#all,
-		.main {
-			display: grid;
-			grid-template-columns: auto;
-		}
-		/* #all1 {
-			grid-template-columns: auto;
-		} */
-	}
+	.sponsors-page { --cyan:#65e6fb; position:relative; isolation:isolate; display:flex; min-height:calc(100svh - var(--site-header-height, 7rem)); flex-direction:column; overflow:hidden; background:radial-gradient(ellipse at 50% 48%,rgba(12,69,86,.22),transparent 50%),#040c12; color:#e8f6fa; }
+	.page-grid { position:absolute; z-index:-1; inset:0; opacity:.5; background-image:linear-gradient(rgba(83,159,182,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(83,159,182,.1) 1px,transparent 1px); background-size:64px 64px; mask-image:linear-gradient(180deg,transparent,#000 12%,#000 94%,transparent); }
+	.canopy-ornament { position:absolute; z-index:0; top:-2rem; left:0; width:100%; height:auto; max-height:24rem; object-fit:cover; object-position:top; opacity:.46; mix-blend-mode:screen; pointer-events:none; }
+	.page-cross { position:absolute; z-index:0; top:6rem; color:var(--cyan); font:1.3rem/1 ui-monospace,monospace; opacity:.65; }.cross-left { left:6vw; }.cross-right { right:6vw; }
+	.sponsors-shell { position:relative; z-index:1; width:min(1380px,calc(100% - 8vw)); flex:1; align-self:center; padding:clamp(2rem,4.8vw,4.3rem) 0 2rem; }
+	.page-intro { margin-bottom:clamp(1.7rem,3.5vw,3rem); }
+	.eyebrow,.subtitle,.featured-tag,.partner-tag,.partner-index,.page-baseline { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.08em; }
+	.eyebrow { margin:0 0 .72rem; color:#9ec6d1; font-size:clamp(.68rem,.95vw,.9rem); }
+	h1 { margin:0; color:#8cecff; font:800 clamp(2.5rem,5.4vw,5.35rem)/1 Arial,Helvetica,sans-serif; letter-spacing:-.055em; text-shadow:0 0 24px rgba(76,216,244,.16); }
+	h1 span { color:#dff9fe; }
+	.subtitle { margin:.65rem 0 0; color:#a7cbd4; font-size:clamp(.65rem,1vw,.92rem); line-height:1.6; }.subtitle i { padding:0 .3rem; color:var(--cyan); font-style:normal; }
+	.featured-panel { position:relative; display:flex; min-height:clamp(185px,20vw,250px); align-items:center; justify-content:center; gap:clamp(1rem,2.5vw,2.5rem); margin:0 0 clamp(2rem,4vw,3.2rem); padding:2rem; overflow:visible; border:1px solid rgba(102,209,232,.62); background:linear-gradient(110deg,rgba(13,35,45,.94),rgba(7,24,34,.92)); box-shadow:0 0 30px rgba(63,197,225,.07),inset 0 0 45px rgba(63,197,225,.06); }
+	.featured-panel::before,.featured-panel::after { position:absolute; width:32px; height:32px; border-color:var(--cyan); border-style:solid; content:''; }.featured-panel::before { top:-1px; left:-1px; border-width:4px 0 0 4px; }.featured-panel::after { right:-1px; bottom:-1px; border-width:0 4px 4px 0; }
+	.featured-tag { position:absolute; top:0; left:50%; max-width:calc(100% - 2rem); padding:.5rem 1.1rem; border:1px solid rgba(142,215,231,.6); background:#173443; color:#c9eff6; font-size:.7rem; text-align:center; transform:translate(-50%,-50%); }
+	.featured-logo { display:grid; width:clamp(145px,18vw,220px); height:clamp(95px,12vw,145px); flex:0 0 auto; place-items:center; }.featured-logo img { display:block; max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 0 14px rgba(115,225,245,.2)); }
+	.featured-copy { text-align:left; }.featured-copy h2 { margin:0; color:#ecfbff; font:800 clamp(1.7rem,3.2vw,3rem)/1 Arial,sans-serif; letter-spacing:.025em; text-shadow:0 0 18px rgba(111,230,251,.24); }.featured-copy p { margin:.65rem 0 0; color:#9ec5d0; font: .75rem ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.12em; }
+	.corner { position:absolute; width:35px; height:35px; border-color:rgba(94,227,248,.82); border-style:solid; pointer-events:none; }.corner-top { top:-1px; right:-1px; border-width:3px 3px 0 0; }.corner-bottom { bottom:-1px; left:-1px; border-width:0 0 3px 3px; }
+	.partner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+	.partner-card { position:relative; display:flex; min-width:0; min-height:clamp(220px,20vw,270px); flex-direction:column; align-items:center; justify-content:center; padding:1.15rem 1rem .9rem; border:1px solid rgba(94,174,197,.48); background:linear-gradient(145deg,rgba(16,40,51,.92),rgba(6,20,29,.94)); box-shadow:inset 0 0 26px rgba(63,179,204,.05); text-align:center; transition:border-color .2s,transform .2s,background .2s; }.partner-card:hover { transform:translateY(-3px); border-color:rgba(101,230,251,.8); background:linear-gradient(145deg,rgba(19,52,65,.95),rgba(7,24,34,.96)); }
+	.partner-card::before,.partner-card::after { position:absolute; width:15px; height:15px; border-color:#64dbee; border-style:solid; content:''; }.partner-card::before { top:-1px; left:-1px; border-width:2px 0 0 2px; }.partner-card::after { right:-1px; bottom:-1px; border-width:0 2px 2px 0; }
+	.partner-tag { position:absolute; top:-.65rem; left:50%; max-width:calc(100% - 1.2rem); padding:.34rem .55rem; border:1px solid rgba(103,199,220,.65); background:#102a38; color:#bde4ed; font-size:.55rem; line-height:1.3; white-space:nowrap; transform:translateX(-50%); }
+	.partner-logo { display:grid; width:min(74%,225px); height:clamp(95px,10vw,130px); place-items:center; }.partner-logo img { display:block; max-width:100%; max-height:100%; object-fit:contain; filter:drop-shadow(0 0 8px rgba(110,210,230,.12)); }
+	.partner-card h2 { max-width:100%; margin:.35rem 0 0; color:#e7f5f9; font:700 clamp(.9rem,1.35vw,1.2rem)/1.2 Arial,sans-serif; }.partner-index { margin-top:.65rem; color:#6d9ba9; font-size:.48rem; }
+	.partner-actions { display:flex; justify-content:flex-end; margin-top:1.6rem; }.primary-action { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:.7rem; padding:.7rem 1rem; border:1px solid rgba(101,230,251,.88); background:linear-gradient(100deg,#70e9fa,#49c9e2); color:#06141c; font:700 .75rem ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.07em; text-decoration:none; transition:filter .18s,box-shadow .18s; }.primary-action:hover { filter:brightness(1.08); box-shadow:0 0 20px rgba(80,218,245,.2); }.primary-action:focus-visible { outline:2px solid #e3fcff; outline-offset:3px; }
+	.page-baseline { position:relative; z-index:1; display:flex; min-height:2.7rem; align-items:center; justify-content:center; gap:.6rem; padding:.5rem 1rem; border-top:1px solid rgba(90,174,198,.36); background:rgba(5,16,24,.9); color:#a1c6d0; font-size:.62rem; text-align:center; }.page-baseline span { width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px var(--cyan); }.page-baseline b { color:var(--cyan); font-weight:400; }
+	@media (max-width:800px) { .sponsors-shell { width:calc(100% - 3rem); }.partner-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.partner-card { min-height:230px; }.canopy-ornament { max-height:18rem; } }
+	@media (max-width:520px) { .sponsors-shell { width:calc(100% - 1.5rem); padding-top:2rem; }.eyebrow { font-size:.57rem; }.page-intro { margin-bottom:1.8rem; }h1 { font-size:clamp(2.15rem,10vw,3.2rem); }.subtitle { font-size:.58rem; }.featured-panel { min-height:190px; flex-direction:column; gap:.45rem; padding:2.1rem 1rem 1rem; }.featured-logo { width:145px; height:78px; }.featured-copy { text-align:center; }.featured-copy h2 { font-size:1.8rem; }.featured-copy p { font-size:.57rem; }.featured-tag { font-size:.56rem; }.partner-grid { gap:1rem .65rem; }.partner-card { min-height:185px; padding:.9rem .55rem .7rem; }.partner-tag { font-size:.43rem; letter-spacing:.035em; }.partner-logo { width:86%; height:82px; }.partner-card h2 { font-size:.82rem; }.partner-index { font-size:.42rem; }.partner-actions { justify-content:stretch; }.primary-action { width:100%; }.page-baseline { flex-wrap:wrap; font-size:.47rem; line-height:1.5; } }
+	@media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition-duration:.01ms!important; } }
 </style>

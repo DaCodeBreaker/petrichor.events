@@ -158,7 +158,7 @@
 	}
 
 	function onStageWheel(event: WheelEvent) {
-		if ((event.target as HTMLElement).closest('.event-details')) return;
+		if ((event.target as HTMLElement).closest('.event-content-scroll')) return;
 		if (event.deltaX === 0 && event.deltaY === 0) return;
 		event.preventDefault();
 		const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
@@ -168,7 +168,7 @@
 	}
 
 	function onStagePointerDown(event: PointerEvent) {
-		if (event.button !== 0 || (event.target as HTMLElement).closest('.event-details, a, input, button')) return;
+		if (event.button !== 0 || (event.target as HTMLElement).closest('.event-content-scroll, a, input, button')) return;
 		clearTimeout(orbitSnapTimer);
 		dragPointerId = event.pointerId;
 		dragStartX = event.clientX;
@@ -302,39 +302,41 @@
 				{#each eventList as event, index}
 					<article class="event-card" class:selected={activeIndex === index} class:preview={activeIndex !== index} style={orbitStyles[index]} aria-current={activeIndex === index ? 'true' : undefined}>
 						{#if activeIndex === index}
-							<div class="event-art-wrap">
-								<img class="event-art" src={event.image} alt={`${event.name} event artwork`} />
-								<div class="art-shade"></div>
-								<div class="event-index">0{index + 1} <span>// {data.categoryKey}</span></div>
+							<div class="event-content-scroll">
+								<div class="event-art-wrap">
+									<img class="event-art" src={event.image} alt={`${event.name} event artwork`} />
+									<div class="art-shade"></div>
+									<div class="event-index">0{index + 1} <span>// {data.categoryKey}</span></div>
+								</div>
+								<div class="event-details">
+									<div class="event-name-row"><span class="signal-id">{event.id}</span><h2>{event.name}</h2></div>
+									<div class="metadata-grid">
+										<div><span>CATEGORY</span><strong>{eventCategory(event)}</strong></div>
+										<div><span>PRIZE POOL</span><strong>{eventField(event, 'prizePool', 'To be announced')}</strong></div>
+										<div><span>VENUE</span><strong>{eventField(event, 'venue', 'IIT Palakkad')}</strong></div>
+										<div><span>TEAM SIZE</span><strong>{eventField(event, 'teamSize', 'Open entry')}</strong></div>
+										<div><span>DATE</span><strong>{eventField(event, 'date', 'Festival schedule')}</strong></div>
+										<div><span>STATUS</span><strong class:closed={isClosed}>{statusText}</strong></div>
+									</div>
+									<div class="brief" id="event-description">
+										<div class="brief-label"><span>EVENT BRIEF</span><span>MARKDOWN // {event.id}</span></div>
+										{#if eventField(event, 'description', '')}
+											<p class="event-description">{eventField(event, 'description', '')}</p>
+										{:else if selectedMarkdown}
+											<iframe title={`${event.name} description`} class="markdown-frame" srcdoc={markdownFrame} bind:this={iframe} on:load={renderMarkdown}></iframe>
+										{:else}
+											<p class="event-description">Event details are being prepared. Check back for the full brief and rulebook.</p>
+										{/if}
+									</div>
+								</div>
 							</div>
-							<div class="event-details">
-								<div class="event-name-row"><span class="signal-id">{event.id}</span><h2>{event.name}</h2></div>
-								<div class="metadata-grid">
-									<div><span>CATEGORY</span><strong>{eventCategory(event)}</strong></div>
-									<div><span>PRIZE POOL</span><strong>{eventField(event, 'prizePool', 'To be announced')}</strong></div>
-									<div><span>VENUE</span><strong>{eventField(event, 'venue', 'IIT Palakkad')}</strong></div>
-									<div><span>TEAM SIZE</span><strong>{eventField(event, 'teamSize', 'Open entry')}</strong></div>
-									<div><span>DATE</span><strong>{eventField(event, 'date', 'Festival schedule')}</strong></div>
-									<div><span>STATUS</span><strong class:closed={isClosed}>{statusText}</strong></div>
-								</div>
-								<div class="brief" id="event-description">
-									<div class="brief-label"><span>EVENT BRIEF</span><span>MARKDOWN // {event.id}</span></div>
-									{#if eventField(event, 'description', '')}
-										<p class="event-description">{eventField(event, 'description', '')}</p>
-									{:else if selectedMarkdown}
-										<iframe title={`${event.name} description`} class="markdown-frame" srcdoc={markdownFrame} bind:this={iframe} on:load={renderMarkdown}></iframe>
-									{:else}
-										<p class="event-description">Event details are being prepared. Check back for the full brief and rulebook.</p>
-									{/if}
-								</div>
-								<div class="event-actions">
+							<div class="event-actions">
 									{#if !registrationDisabled}
 										<a class="register-action" class:disabled={!canRegister(event)} href={canRegister(event) ? `${frontendUrl || ''}/payment/register?id=${event.id}` : '#event-description'} aria-disabled={!canRegister(event)}>
 											{isRegistered ? 'Registered' : isClosed ? 'Registration closed' : 'Register'} <span aria-hidden="true">→</span>
 										</a>
 									{/if}
 								<a class="rulebook-action" href={eventField(event, 'rulebookUrl', '#event-description')} target={eventField(event, 'rulebookUrl', '') ? '_blank' : undefined} rel="noreferrer">Rulebook <span aria-hidden="true">↗</span></a>
-								</div>
 							</div>
 						{:else}
 						<button class="preview-hit" type="button" aria-label={`Select ${event.name}`} on:click={() => chooseEvent(event)}>
@@ -410,7 +412,8 @@
 	.art-shade,.preview-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgba(1,9,15,.03),rgba(1,8,14,.58)); pointer-events:none; }
 	.event-index { position:absolute; top:11px; left:13px; color:var(--cyan); font-size:.6rem; text-shadow:0 1px 5px #000; }
 	.event-index span { color:#c1d8e0; }
-	.event-details { display:flex; min-height:0; flex:1; flex-direction:column; padding:11px 7px 3px; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:rgba(98,208,235,.4) transparent; scrollbar-width:thin; }
+	.event-content-scroll { display:flex; min-height:0; flex:1; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:rgba(98,208,235,.4) transparent; scrollbar-width:thin; }
+	.event-details { display:flex; min-height:0; flex:0 0 auto; flex-direction:column; padding:11px 7px 3px; overflow:visible; }
 	.event-name-row { display:flex; align-items:baseline; gap:.55rem; margin:0 0 .65rem; }
 	.signal-id { flex:0 0 auto; color:var(--cyan); font-size:.54rem; }
 	.event-name-row h2 { margin:0; color:#f4fbfe; font:700 clamp(1rem,1.3vw,1.35rem)/1.1 Arial,sans-serif; letter-spacing:-.02em; text-transform:uppercase; }
@@ -424,7 +427,7 @@
 	.brief-label span:last-child { color:#577c8b; }
 	.markdown-frame { display:block; width:100%; height:120px; min-height:0; flex:0 0 auto; border:0; background:transparent; }
 	.event-description { margin:0; color:#bfd0d8; font: .68rem/1.5 Arial,sans-serif; }
-	.event-actions { position:sticky; bottom:0; display:flex; flex:0 0 auto; align-items:center; gap:.6rem; padding:.5rem 0 .15rem; background:linear-gradient(180deg,rgba(5,18,27,.85),rgba(5,18,27,.98) 30%); }
+	.event-actions { display:flex; flex:0 0 auto; align-items:center; gap:.6rem; padding:.5rem 0 .15rem; background:linear-gradient(180deg,rgba(5,18,27,.85),rgba(5,18,27,.98) 30%); }
 	.register-action,.rulebook-action { display:flex; min-height:38px; align-items:center; justify-content:center; gap:.55rem; padding:.55rem .8rem; border:1px solid rgba(109,208,234,.72); border-radius:4px; color:#06131d; background:linear-gradient(130deg,#72eaff,#45c8e7); font:600 .7rem/1 ui-monospace,SFMono-Regular,Menlo,monospace; text-decoration:none; transition:filter .18s,background .18s; }
 	.register-action { flex:1; }
 	.rulebook-action { color:#bed5dd; background:rgba(9,25,36,.8); }

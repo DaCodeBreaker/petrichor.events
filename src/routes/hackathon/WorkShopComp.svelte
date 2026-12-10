@@ -3,10 +3,10 @@
 	import { goto } from '$app/navigation';
 	import { closed_workshops } from '$lib/helper';
 	import { user } from '$lib/stores';
-	import type { workshop } from '$lib/types';
+	import type { workshop as Workshop } from '$lib/types';
 	import { onMount } from 'svelte';
 	export let id;
-	export let workshop:workshop;
+	export let workshop: Workshop;
 
 		function handleClick(id: string) {
 			if (closed_workshops.includes(id)) {

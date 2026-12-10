@@ -89,6 +89,7 @@
 						<p class="panel-index">03 // CAMPUS NODE</p>
 						<h2>CAMPUS LOCATION</h2>
 						<p>IIT Palakkad</p>
+						<a href="https://maps.google.com/?q=IIT+Palakkad" target="_blank" rel="noreferrer" class="text-link">VIEW ON MAP <span aria-hidden="true">↗</span></a>
 					</div>
 					<div class="coordinate-card" aria-label="IIT Palakkad coordinates, 10.824 degrees north, 76.643 degrees east">
 						<svg class="map-routes" viewBox="0 0 240 130" preserveAspectRatio="none" aria-hidden="true">

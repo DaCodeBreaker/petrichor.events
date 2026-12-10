@@ -1,22 +1,39 @@
-import type { PageLoad } from './$types';
+import type { PageServerLoad } from './$types';
 import { events_data } from '$lib/new_data';
 import { error } from '@sveltejs/kit';
 
+const categoryKeys: Record<string, 'T' | 'C' | 'I' | 'W'> = {
+	technical: 'T',
+	cultural: 'C',
+	informals: 'I',
+	workshops: 'W'
+};
 
-export const load: PageLoad = ({ params, url }) => {
-    let eventID = url.searchParams.get('id')
-    const event_type = params.slug.at(0)?.toUpperCase()
-    if (eventID == null) {
-        eventID = Object.keys(events_data[event_type].events)[0]
-    }
+type CategoryEvent = {
+	id: string;
+	name: string;
+	image: string;
+	tags?: string[];
+	[key: string]: unknown;
+};
+type CategoryData = { events: Record<string, CategoryEvent> };
+const categoriesData = events_data as Record<'T' | 'C' | 'I' | 'W', CategoryData>;
 
-    return {'events':events_data[event_type].events, 'eventID': eventID, "type": 'technical'}
-    // if (params.slug == 'technical'){
-    // } else if (params.slug == 'cultural'){
-    //     // console.log(cultural)
-    //     return {'events':cultural.events, 'eventID': eventID, "type": 'cultural'}
-    // }
+export const load: PageServerLoad = ({ params, url }) => {
+	const categorySlug = params.slug.toLowerCase();
+	const categoryKey = categoryKeys[categorySlug];
+	if (!categoryKey || !categoriesData[categoryKey]) throw error(404, 'Event category not found');
 
-    // throw error(404)
-    
+	const events = categoriesData[categoryKey].events;
+	const eventIDs = Object.keys(events);
+	const requestedID = url.searchParams.get('id');
+	const eventID = requestedID && events[requestedID] ? requestedID : eventIDs[0] ?? null;
+	const categoryName = {
+		T: 'Technical',
+		C: 'Cultural',
+		I: 'Informal',
+		W: 'Workshops'
+	}[categoryKey];
+
+	return { events, eventID, categoryKey, categorySlug, categoryName };
 };
